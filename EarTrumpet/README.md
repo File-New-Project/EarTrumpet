@@ -32,7 +32,7 @@ Represents an app with an open audio session.
 ## EarTrumpet.DataModel.Storage
 Settings are stored in a key/value store that is backed by Windows Storage or the registry, if the app is packaged or not respectively. `StorageFactory.GetSettings()` is used to retrieve and persist settings.
 
-### Windows Storage reliablity
+### Windows Storage reliability
 We have observed a high rate of failures (via telemetry) from the `Windows.Storage.ApplicationData.Current.LocalSettings.Values` API.
 
 ## EarTrumpet.DataModel
