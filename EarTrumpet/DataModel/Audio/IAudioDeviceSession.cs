@@ -12,6 +12,7 @@ public interface IAudioDeviceSession : IStreamWithVolumeControl
     string ExeName { get; }
     string IconPath { get; }
     bool IsDesktopApp { get; }
+    bool IsRegisteredApp { get; }
     bool IsSystemSoundsSession { get; }
     uint ProcessId { get; }
     string AppId { get; }

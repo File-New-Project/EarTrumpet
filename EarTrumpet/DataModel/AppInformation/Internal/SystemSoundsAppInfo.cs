@@ -14,6 +14,7 @@ internal class SystemSoundsAppInfo : IAppInfo
     public string DisplayName => null;
     public string PackageInstallPath => "System.SystemSoundsSession";
     public bool IsDesktopApp => true;
+    public bool IsRegisteredApp => true;
     public string SmallLogoPath { get; set; }
     public string AppId => PackageInstallPath;
 

@@ -19,6 +19,10 @@
 - Added logarithmic peak metering (thanks @Dwscdv3!)
 - Added adjustable logarithmic slider range (thanks @Dwscdv3!)
 - The collapsed flyout now also shows the default communications device and devices that have apps assigned to them
+- Added setting to show every app once in the collapsed flyout, regardless of its device
+- Added setting to hide background processes from that list
+- The flyout now expands and collapses in place instead of closing and reopening
+- Fixed the flyout scroll bar covering the volume values
 - Fixed removed audio devices and expired sessions being kept in memory
 - Fixed app volumes reading back incorrectly after being set on the logarithmic scale
 - Fixed duplicate device notifications after a user session switch

@@ -100,11 +100,126 @@ public class CollapsedFlyoutTests
         Assert.Equal(["Chat", "Headphones"], Names(flyout));
     }
 
-    private string[] OpenCollapsed(out FlyoutViewModel flyout)
+    [Fact]
+    public void ExpandsAndCollapsesWithoutClosing()
+    {
+        _chat.AddApp(Browser);
+        _manager.SetDefaultEndPoint(_chat.Id, Browser);
+        OpenCollapsed(out var flyout);
+        flyout.ChangeState(FlyoutViewState.Open);
+
+        flyout.ExpandCollapse.Execute(null);
+        Assert.Equal(FlyoutViewState.Open, flyout.State);
+        Assert.Equal(["Chat", "Gaming", "Headphones"], Names(flyout).Order());
+        Assert.Equal("Gaming", Names(flyout).Last());
+
+        flyout.ExpandCollapse.Execute(null);
+        Assert.Equal(FlyoutViewState.Open, flyout.State);
+        Assert.Equal(["Chat", "Gaming"], Names(flyout));
+    }
+
+    [Fact]
+    public void CombinedListShowsEachAppOnceOnTheDefaultDevice()
+    {
+        _chat.AddApp(Browser);
+        _chat.AddApp(Game);
+        _headphones.AddApp(AudioService);
+        _manager.SetDefaultEndPoint(_chat.Id, Browser);
+
+        Assert.Equal(["Gaming"], OpenCollapsed(out var flyout, isCombined: true));
+        Assert.Equal(["app10", "app20", "app30"], Rows(flyout).Select(a => a.AppId));
+
+        _headphones.AddApp(40);
+        _headphones.Groups.RemoveAt(0);
+        Assert.Equal(["app10", "app20", "app40"], Rows(flyout).Select(a => a.AppId));
+    }
+
+    [Fact]
+    public void CombinedAppChangesEveryDevice()
+    {
+        _chat.AddApp(Game);
+        OpenCollapsed(out var flyout, isCombined: true);
+        var row = Assert.Single(Rows(flyout));
+        Assert.True(row.IsMuted);
+
+        _chat.Groups[0].IsMuted = false;
+        Assert.False(row.IsMuted);
+
+        row.IsMuted = true;
+        Assert.All([_gaming, _chat], d => Assert.True(d.Groups[0].IsMuted));
+    }
+
+    [Fact]
+    public void ExpandingTheCombinedListRestoresTheAppsOfEachDevice()
+    {
+        _chat.AddApp(Browser);
+        OpenCollapsed(out var flyout, isCombined: true);
+        flyout.ChangeState(FlyoutViewState.Open);
+
+        flyout.ExpandCollapse.Execute(null);
+        Assert.Equal(3, flyout.Devices.Count);
+        Assert.All(flyout.Devices, d => Assert.Same(d.Apps, d.FlyoutApps));
+
+        flyout.ExpandCollapse.Execute(null);
+        Assert.Equal(["Gaming"], Names(flyout));
+        Assert.Equal(["app10", "app20"], Rows(flyout).Select(a => a.AppId));
+    }
+
+    [Fact]
+    public void CombinedListFollowsTheDefaultDevice()
+    {
+        _chat.AddApp(Browser);
+        OpenCollapsed(out var flyout, isCombined: true);
+
+        _manager.Default = _chat;
+
+        Assert.Equal(["Chat"], Names(flyout));
+        Assert.Equal(["app10", "app20"], Rows(flyout).Select(a => a.AppId));
+    }
+
+    [Fact]
+    public void CombinedListHidesBackgroundProcessesUnlessTurnedOff()
+    {
+        _chat.AddApp(AudioService, isRegistered: false);
+        OpenCollapsed(out var flyout, isCombined: true);
+        Assert.Equal(["app20"], Rows(flyout).Select(a => a.AppId));
+
+        OpenCollapsed(out flyout, isCombined: true, hideBackgroundApps: false);
+        Assert.Equal(["app20", "app30"], Rows(flyout).Select(a => a.AppId));
+    }
+
+    [Fact]
+    public void UnregisteredAppStaysListedAfterItsWindowIsHidden()
+    {
+        _chat.AddApp(Browser, isRegistered: false);
+        _chat.AddApp(AudioService, isRegistered: false);
+        var settings = NewSettings();
+        var windows = new HashSet<string> { "app10" };
+        var apps = new CombinedAppCollection(new DeviceCollectionViewModel(_manager, settings), settings, () => windows);
+
+        apps.Start();
+        Assert.Equal(["app10", "app20"], apps.Select(a => a.AppId));
+
+        windows.Clear();
+        apps.Start();
+        Assert.Equal(["app10", "app20"], apps.Select(a => a.AppId));
+    }
+
+    private static AppSettings NewSettings()
     {
         var settings = new AppSettings();
         typeof(AppSettings).GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic)
             .SetValue(settings, new MemorySettings());
+        return settings;
+    }
+
+    private static ObservableCollection<IAppItemViewModel> Rows(FlyoutViewModel flyout) => flyout.Devices.Single().FlyoutApps;
+
+    private string[] OpenCollapsed(out FlyoutViewModel flyout, bool isCombined = false, bool hideBackgroundApps = true)
+    {
+        var settings = NewSettings();
+        settings.UseCombinedAppList = isCombined;
+        settings.HideBackgroundApps = hideBackgroundApps;
 
         var devices = new DeviceCollectionViewModel(_manager, settings);
         devices.TrayPropertyChanged += () => { };
@@ -191,20 +306,21 @@ public class CollapsedFlyoutTests
         public IAudioDeviceManager Parent { get; } = parent;
         public ObservableCollection<IAudioDeviceSession> Groups { get; } = [];
         public void AddFilter(Func<ObservableCollection<IAudioDeviceSession>, ObservableCollection<IAudioDeviceSession>> filter) { }
-        public void AddApp(uint processId) => Groups.Add(new FakeSession(this, processId));
+        public void AddApp(uint processId, bool isRegistered = true) => Groups.Add(new FakeSession(this, processId, isRegistered));
     }
 
-    private sealed class FakeSession(IAudioDevice parent, uint processId) : FakeStream($"{parent.Id}|{processId}"), IAudioDeviceSession
+    private sealed class FakeSession(IAudioDevice parent, uint processId, bool isRegistered) : FakeStream($"{parent.Id}|{processId}"), IAudioDeviceSession
     {
         public IEnumerable<IAudioDeviceSessionChannel> Channels => [];
         public IAudioDevice Parent { get; } = parent;
         public string DisplayName => Id;
-        public string ExeName => Id;
+        public string ExeName => AppId;
         public string IconPath => null;
         public bool IsDesktopApp => true;
+        public bool IsRegisteredApp { get; } = isRegistered;
         public bool IsSystemSoundsSession => ProcessId == 0;
         public uint ProcessId { get; } = processId;
-        public string AppId => Id;
+        public string AppId => $"app{ProcessId}";
         public string PackageInstallPath => null;
         public SessionState State => SessionState.Active;
         public ObservableCollection<IAudioDeviceSession> Children => null;

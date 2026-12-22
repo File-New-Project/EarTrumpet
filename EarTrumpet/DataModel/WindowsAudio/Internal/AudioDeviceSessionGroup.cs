@@ -54,6 +54,8 @@ internal class AudioDeviceSessionGroup : BindableBase, IAudioDeviceSession, IAud
 
     public bool IsDesktopApp => _sessions.Count > 0 ? _sessions[0].IsDesktopApp : false;
 
+    public bool IsRegisteredApp => _sessions.Any(session => session.IsRegisteredApp);
+
     public string AppId { get; private set; }
 
     public bool IsMuted

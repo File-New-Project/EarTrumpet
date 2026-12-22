@@ -21,6 +21,7 @@ internal class DesktopAppInfo : IAppInfo
     public string AppId => PackageInstallPath;
     public string SmallLogoPath { get; }
     public bool IsDesktopApp => true;
+    public bool IsRegisteredApp { get; }
 
     private readonly uint _processId;
 
@@ -107,6 +108,7 @@ internal class DesktopAppInfo : IAppInfo
                     shellItem.GetString(&pkey, &displayNamePtr);
                 }
                 DisplayName = displayNamePtr.ToString();
+                IsRegisteredApp = !string.IsNullOrWhiteSpace(DisplayName);
 
                 Trace.WriteLine($"DesktopAppInfo Resolved display name using shell item {DisplayName}");
             }

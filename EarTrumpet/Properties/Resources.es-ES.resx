@@ -736,6 +736,18 @@ Deseas abrir [https://eartrumpet.app/jmp/fixfonts] ahora?</value>
   <data name="SettingsShowFullMixerWindowOnStartupDescription" xml:space="preserve">
     <value>Abre la ventana completa del mezclador cada vez que se inicia EarTrumpet</value>
   </data>
+  <data name="SettingsUseCombinedAppList" xml:space="preserve">
+    <value>Lista única de aplicaciones</value>
+  </data>
+  <data name="SettingsUseCombinedAppListDescription" xml:space="preserve">
+    <value>Muestra cada aplicación una sola vez en el control flotante contraído, sin importar en qué dispositivo suene. Al cambiar una aplicación, cambia en todos los dispositivos</value>
+  </data>
+  <data name="SettingsHideBackgroundApps" xml:space="preserve">
+    <value>Ocultar procesos en segundo plano</value>
+  </data>
+  <data name="SettingsHideBackgroundAppsDescription" xml:space="preserve">
+    <value>Quita de la lista única los procesos que no son aplicaciones, como controladores y servicios de Windows. Se siguen viendo al expandir el control flotante</value>
+  </data>
   <data name="SettingsUseTranslucentWindows" xml:space="preserve">
     <value>Ventanas translúcidas</value>
   </data>

@@ -33,6 +33,7 @@ public class AppItemViewModel : AudioSessionViewModel, IAppItemViewModel
     public string AppId => _session.AppId;
     public string IconPath => _session.IconPath;
     public bool IsDesktopApp => _session.IsDesktopApp;
+    public bool IsRegisteredApp => _session.IsRegisteredApp;
     public bool IsExpanded { get; private set; }
     public uint ProcessId => _session.ProcessId;
     public ObservableCollection<IAppItemViewModel> ChildApps { get; private set; }

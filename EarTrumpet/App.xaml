@@ -1956,6 +1956,11 @@
                                            Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
                                            Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" />
                             </Grid>
+                            <ControlTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Source={StaticResource ThemeManager}, Path=UseDynamicScrollbars}" Value="False">
+                                    <Setter TargetName="PART_ScrollContentPresenter" Property="Grid.ColumnSpan" Value="1" />
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
@@ -2055,6 +2060,9 @@
 
             <!--  ViewModel templates  -->
             <DataTemplate DataType="{x:Type vm:AppItemViewModel}">
+                <views:AppItemView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:CombinedAppItemViewModel}">
                 <views:AppItemView />
             </DataTemplate>
             <DataTemplate DataType="{x:Type vm:TemporaryAppItemViewModel}">

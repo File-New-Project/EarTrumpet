@@ -1,5 +1,6 @@
 ﻿using EarTrumpet.UI.Helpers;
 using EarTrumpet.UI.ViewModels;
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -14,6 +15,10 @@ public partial class DeviceView : UserControl
     public DeviceViewModel Device { get { return (DeviceViewModel)GetValue(DeviceProperty); } set { SetValue(DeviceProperty, value); } }
     public static readonly DependencyProperty DeviceProperty =
         DependencyProperty.Register("Device", typeof(DeviceViewModel), typeof(DeviceView), new PropertyMetadata(new PropertyChangedCallback(DeviceChanged)));
+
+    public ObservableCollection<IAppItemViewModel> Apps { get { return (ObservableCollection<IAppItemViewModel>)GetValue(AppsProperty); } set { SetValue(AppsProperty, value); } }
+    public static readonly DependencyProperty AppsProperty =
+        DependencyProperty.Register("Apps", typeof(ObservableCollection<IAppItemViewModel>), typeof(DeviceView), new PropertyMetadata(null));
 
     public bool IsDisplayNameVisible { get { return (bool)GetValue(IsDisplayNameVisibleProperty); } set { SetValue(IsDisplayNameVisibleProperty, value); } }
     public static readonly DependencyProperty IsDisplayNameVisibleProperty =

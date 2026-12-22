@@ -24,6 +24,8 @@ internal class AudioDeviceSession : BindableBase, IAudioDeviceSessionInternal
 
     public bool IsDesktopApp { get; }
 
+    public bool IsRegisteredApp => true;
+
     public bool IsSystemSoundsSession { get; }
 
     public uint ProcessId { get; }

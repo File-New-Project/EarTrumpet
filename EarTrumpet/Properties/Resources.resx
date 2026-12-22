@@ -742,6 +742,18 @@ Open [https://eartrumpet.app/jmp/fixstartup] to resolve this?</value>
   <data name="SettingsShowFullMixerWindowOnStartupDescription" xml:space="preserve">
     <value>Open the full mixer window every time EarTrumpet starts</value>
   </data>
+  <data name="SettingsUseCombinedAppList" xml:space="preserve">
+    <value>Single app list</value>
+  </data>
+  <data name="SettingsUseCombinedAppListDescription" xml:space="preserve">
+    <value>Show every app once in the collapsed flyout, no matter which device it plays on. Changing an app changes it on all devices</value>
+  </data>
+  <data name="SettingsHideBackgroundApps" xml:space="preserve">
+    <value>Hide background processes</value>
+  </data>
+  <data name="SettingsHideBackgroundAppsDescription" xml:space="preserve">
+    <value>Leave out of the single app list the processes that are not apps, such as drivers and Windows services. They are still shown when the flyout is expanded</value>
+  </data>
   <data name="SettingsUseTranslucentWindows" xml:space="preserve">
     <value>Translucent windows</value>
   </data>

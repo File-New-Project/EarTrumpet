@@ -92,6 +92,22 @@ public class EarTrumpetCommunitySettingsPageViewModel : SettingsPageViewModel
         set => _settings.UseScrollWheelInSliders = value;
     }
 
+    public bool UseCombinedAppList
+    {
+        get => _settings.UseCombinedAppList;
+        set
+        {
+            _settings.UseCombinedAppList = value;
+            RaisePropertyChanged(nameof(UseCombinedAppList));
+        }
+    }
+
+    public bool HideBackgroundApps
+    {
+        get => _settings.HideBackgroundApps;
+        set => _settings.HideBackgroundApps = value;
+    }
+
     public bool UseTranslucentWindows
     {
         get => _settings.UseTranslucentWindows;

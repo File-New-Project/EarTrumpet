@@ -41,6 +41,19 @@ public class DeviceViewModel : AudioSessionViewModel, IDeviceViewModel
     public string InterfaceName => ((IAudioDeviceWindowsAudio)_device).InterfaceName;
     public ObservableCollection<IAppItemViewModel> Apps { get; }
 
+    public ObservableCollection<IAppItemViewModel> FlyoutApps
+    {
+        get => _flyoutApps;
+        set
+        {
+            if (_flyoutApps != value)
+            {
+                _flyoutApps = value;
+                RaisePropertyChanged(nameof(FlyoutApps));
+            }
+        }
+    }
+
     public bool IsDisplayNameVisible
     {
         get => _isDisplayNameVisible;
@@ -71,6 +84,7 @@ public class DeviceViewModel : AudioSessionViewModel, IDeviceViewModel
     protected readonly IAudioDeviceManager _deviceManager;
     protected readonly WeakReference<DeviceCollectionViewModel> _parent;
     private bool _isDisplayNameVisible;
+    private ObservableCollection<IAppItemViewModel> _flyoutApps;
     private DeviceIconKind _iconKind;
 
     public DeviceViewModel(DeviceCollectionViewModel parent, IAudioDeviceManager deviceManager, IAudioDevice device) : base(device)
@@ -79,6 +93,7 @@ public class DeviceViewModel : AudioSessionViewModel, IDeviceViewModel
         _device = device;
         _parent = new WeakReference<DeviceCollectionViewModel>(parent);
         Apps = [];
+        FlyoutApps = Apps;
 
         _device.PropertyChanged += OnPropertyChanged;
         _device.Groups.CollectionChanged += OnCollectionChanged;

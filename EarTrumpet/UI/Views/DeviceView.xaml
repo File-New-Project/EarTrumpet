@@ -147,7 +147,7 @@
             <ListView Name="AppList"
                       Margin="{StaticResource VolumeAppListMargin}"
                       AutomationProperties.Name="{x:Static resx:Resources.AppsListAccessibleText}"
-                      ItemsSource="{Binding Device.Apps, Mode=OneWay}" />
+                      ItemsSource="{Binding Apps, Mode=OneWay}" />
         </Border>
     </Grid>
 </UserControl>

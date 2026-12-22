@@ -134,6 +134,18 @@ public class AppSettings
         set => _settings.Set("IsExpanded", value);
     }
 
+    public bool UseCombinedAppList
+    {
+        get => _settings.Get("UseCombinedAppList", false);
+        set => _settings.Set("UseCombinedAppList", value);
+    }
+
+    public bool HideBackgroundApps
+    {
+        get => _settings.Get("HideBackgroundApps", true);
+        set => _settings.Set("HideBackgroundApps", value);
+    }
+
     public bool UseScrollWheelInTray
     {
         get => _settings.Get("UseScrollWheelInTray", true);

@@ -169,6 +169,15 @@
                     <CheckBox Style="{StaticResource CardToggle}" IsChecked="{Binding UseGlobalMouseWheelHook, Mode=TwoWay}" AutomationProperties.Name="{Binding Path=(ctl:SettingsCard.Header), RelativeSource={RelativeSource AncestorType=ctl:SettingsCard}}" />
                 </ctl:SettingsCard>
                 <TextBlock Style="{StaticResource CardSectionTitle}" Text="{x:Static resx:Resources.SettingsSectionAppearance}" />
+                <ctl:SettingsCard Header="{x:Static resx:Resources.SettingsUseCombinedAppList}"
+                                  Description="{x:Static resx:Resources.SettingsUseCombinedAppListDescription}">
+                    <CheckBox Style="{StaticResource CardToggle}" IsChecked="{Binding UseCombinedAppList, Mode=TwoWay}" AutomationProperties.Name="{x:Static resx:Resources.SettingsUseCombinedAppList}" />
+                </ctl:SettingsCard>
+                <ctl:SettingsCard Header="{x:Static resx:Resources.SettingsHideBackgroundApps}"
+                                  Description="{x:Static resx:Resources.SettingsHideBackgroundAppsDescription}"
+                                  IsEnabled="{Binding UseCombinedAppList}">
+                    <CheckBox Style="{StaticResource CardToggle}" IsChecked="{Binding HideBackgroundApps, Mode=TwoWay}" AutomationProperties.Name="{x:Static resx:Resources.SettingsHideBackgroundApps}" />
+                </ctl:SettingsCard>
                 <ctl:SettingsCard Header="{x:Static resx:Resources.SettingsUseTranslucentWindows}"
                                   Description="{x:Static resx:Resources.SettingsUseTranslucentWindowsDescription}">
                     <CheckBox Style="{StaticResource CardToggle}" IsChecked="{Binding UseTranslucentWindows, Mode=TwoWay}" AutomationProperties.Name="{x:Static resx:Resources.SettingsUseTranslucentWindows}" />

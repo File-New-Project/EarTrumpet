@@ -19,6 +19,7 @@ public interface IAppItemViewModel : IAppIconSource, INotifyPropertyChanged
     char IconText { get; }
     bool IsExpanded { get; }
     bool IsMovable { get; }
+    bool IsRegisteredApp { get; }
     float PeakValue1 { get; }
     float PeakValue2 { get; }
     string PersistedOutputDevice { get; }

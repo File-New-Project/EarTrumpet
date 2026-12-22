@@ -162,6 +162,7 @@ public class AudioDeviceLifetimeTests
         public string ExeName => Id;
         public string IconPath => null;
         public bool IsDesktopApp => true;
+        public bool IsRegisteredApp => true;
         public bool IsSystemSoundsSession => false;
         public uint ProcessId => 1;
         public string AppId => Id;

@@ -6,7 +6,6 @@ namespace EarTrumpet.UI.ViewModels;
 public interface IFlyoutViewModel
 {
     FlyoutViewState State { get; }
-    bool IsExpandingOrCollapsing { get; }
 
     event EventHandler<object> StateChanged;
     event EventHandler<object> WindowSizeInvalidated;

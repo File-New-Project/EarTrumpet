@@ -27,7 +27,7 @@
         WindowStartupLocation="CenterOwner">
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:DeviceViewModel}">
-            <views:DeviceView Width="{StaticResource WindowAndItemSize}" Device="{Binding}" />
+            <views:DeviceView Width="{StaticResource WindowAndItemSize}" Apps="{Binding Apps}" Device="{Binding}" />
         </DataTemplate>
     </Window.Resources>
     <Grid>

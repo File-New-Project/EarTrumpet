@@ -150,6 +150,11 @@ public class DeviceCollectionViewModel : BindableBase, IDisposable
 
     public void MoveAppToDevice(IAppItemViewModel app, DeviceViewModel dev)
     {
+        if (app is CombinedAppItemViewModel combinedApp)
+        {
+            app = combinedApp.Primary;
+        }
+
         // Collect all matching apps on all devices.
         var apps = new List<IAppItemViewModel>
         {

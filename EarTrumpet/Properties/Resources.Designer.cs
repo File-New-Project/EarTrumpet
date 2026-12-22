@@ -1927,6 +1927,42 @@ namespace EarTrumpet.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Single app list.
+        /// </summary>
+        public static string SettingsUseCombinedAppList {
+            get {
+                return ResourceManager.GetString("SettingsUseCombinedAppList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show every app once in the collapsed flyout, no matter which device it plays on. Changing an app changes it on all devices.
+        /// </summary>
+        public static string SettingsUseCombinedAppListDescription {
+            get {
+                return ResourceManager.GetString("SettingsUseCombinedAppListDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hide background processes.
+        /// </summary>
+        public static string SettingsHideBackgroundApps {
+            get {
+                return ResourceManager.GetString("SettingsHideBackgroundApps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leave out of the single app list the processes that are not apps, such as drivers and Windows services. They are still shown when the flyout is expanded.
+        /// </summary>
+        public static string SettingsHideBackgroundAppsDescription {
+            get {
+                return ResourceManager.GetString("SettingsHideBackgroundAppsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Translucent windows.
         /// </summary>
         public static string SettingsUseTranslucentWindows {
