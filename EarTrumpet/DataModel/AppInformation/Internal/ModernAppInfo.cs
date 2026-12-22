@@ -21,6 +21,7 @@ internal class ModernAppInfo : IAppInfo
     public string PackageInstallPath { get; }
     public string SmallLogoPath { get; }
     public bool IsDesktopApp => false;
+    public bool IsRegisteredApp => true;
 
     public ModernAppInfo(uint processId, bool trackProcess)
     {

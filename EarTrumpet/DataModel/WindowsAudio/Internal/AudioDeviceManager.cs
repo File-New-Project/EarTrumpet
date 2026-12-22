@@ -142,7 +142,7 @@ internal class AudioDeviceManager : IMMNotificationClient, IAudioDeviceManager, 
     {
         try
         {
-            _enumerator.GetDefaultAudioEndpoint(Flow, ERole.eMultimedia, out var rawDevice);
+            _enumerator.GetDefaultAudioEndpoint(Flow, eRole, out var rawDevice);
             rawDevice.GetId(out var rawDeviceId);
             TryFind(rawDeviceId.ToString(), out var device);
             return device;
@@ -317,6 +317,7 @@ internal class AudioDeviceManager : IMMNotificationClient, IAudioDeviceManager, 
         if (_deviceMap.TryRemove(device.Id, out _))
         {
             _devices.Remove(device);
+            Task.Run(() => ((IAudioDeviceInternal)device).Close());
         }
     }
 
@@ -344,8 +345,29 @@ internal class AudioDeviceManager : IMMNotificationClient, IAudioDeviceManager, 
         }
         _default = null;
 
-        _enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
-        _enumerator.RegisterEndpointNotificationCallback(this);
+        var previousEnumerator = _enumerator;
+        var newEnumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
+        _enumerator = newEnumerator;
+        Task.Run(() =>
+        {
+            try
+            {
+                previousEnumerator?.UnregisterEndpointNotificationCallback(this);
+            }
+            catch (Exception ex)
+            {
+                TraceLine($"{ex}");
+            }
+
+            try
+            {
+                newEnumerator.RegisterEndpointNotificationCallback(this);
+            }
+            catch (Exception ex)
+            {
+                TraceLine($"{ex}");
+            }
+        });
 
         _enumerator.EnumAudioEndpoints(Flow, DEVICE_STATE.DEVICE_STATE_ACTIVE, out var devices);
         devices.GetCount(out var deviceCount);

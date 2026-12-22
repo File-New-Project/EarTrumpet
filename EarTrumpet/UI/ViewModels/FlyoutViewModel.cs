@@ -18,7 +18,6 @@ public class FlyoutViewModel : BindableBase, IPopupHostViewModel, IFlyoutViewMod
 
     public ModalDialogViewModel Dialog { get; }
     public bool IsExpanded { get; private set; }
-    public bool IsExpandingOrCollapsing { get; private set; }
     public bool CanExpand => _mainViewModel.AllDevices.Count > 1;
     public string DeviceNameText => Devices.Count > 0 ? Devices[0].DisplayName : null;
     public FlyoutViewState State { get; private set; }
@@ -28,6 +27,7 @@ public class FlyoutViewModel : BindableBase, IPopupHostViewModel, IFlyoutViewMod
     public ICommand DisplaySettingsChanged { get; }
 
     private readonly DeviceCollectionViewModel _mainViewModel;
+    private readonly CombinedAppCollection _combinedApps;
     private readonly DispatcherTimer _deBounceTimer;
     private readonly Dispatcher _currentDispatcher = Dispatcher.CurrentDispatcher;
     private readonly Action _returnFocusToTray;
@@ -44,6 +44,8 @@ public class FlyoutViewModel : BindableBase, IPopupHostViewModel, IFlyoutViewMod
         Devices = [];
         _returnFocusToTray = returnFocusToTray;
         _mainViewModel = mainViewModel;
+        _combinedApps = new CombinedAppCollection(mainViewModel, settings, AppWindowHelper.GetProcessNamesWithVisibleWindow);
+        _combinedApps.CollectionChanged += Apps_CollectionChanged;
         _mainViewModel.DefaultChanged += OnDefaultPlaybackDeviceChanged;
         _mainViewModel.AllDevices.CollectionChanged += AllDevices_CollectionChanged;
         AllDevices_CollectionChanged(null, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
@@ -53,11 +55,7 @@ public class FlyoutViewModel : BindableBase, IPopupHostViewModel, IFlyoutViewMod
         _deBounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
         _deBounceTimer.Tick += OnDeBounceTimerTick;
 
-        ExpandCollapse = new RelayCommand(() =>
-        {
-            IsExpandingOrCollapsing = true;
-            BeginClose(LastInput);
-        });
+        ExpandCollapse = new RelayCommand(DoExpandCollapse);
         DisplaySettingsChanged = new RelayCommand(() => BeginClose(InputType.Command));
 
         _mh = new MouseHook();
@@ -174,13 +172,55 @@ public class FlyoutViewModel : BindableBase, IPopupHostViewModel, IFlyoutViewMod
             {
                 // We found the device in AllDevices which was not in Devices.
                 // Thus: We are collapsed and can dump the single device in Devices:
-                Devices.Clear();
+                for (var i = Devices.Count - 1; i >= 0; i--)
+                {
+                    RemoveDevice(Devices[i].Id);
+                }
                 foundAllDevice.Apps.CollectionChanged += Apps_CollectionChanged;
                 Devices.Add(foundAllDevice);
             }
         }
+        UpdateCollapsedDevices();
         UpdateTextVisibility();
         RaiseDevicesChanged();
+    }
+
+    private void UpdateCollapsedDevices()
+    {
+        var isCombined = !IsExpanded && _settings.UseCombinedAppList && _mainViewModel.Default != null;
+        if (isCombined)
+        {
+            _combinedApps.Start();
+        }
+        else
+        {
+            _combinedApps.Stop();
+        }
+
+        foreach (var device in _mainViewModel.AllDevices)
+        {
+            device.FlyoutApps = isCombined && device == _mainViewModel.Default ? _combinedApps : device.Apps;
+        }
+
+        if (IsExpanded || _mainViewModel.Default == null)
+        {
+            return;
+        }
+
+        foreach (var device in _mainViewModel.AllDevices.ToArray())
+        {
+            var isShown = Devices.Contains(device);
+            var shouldShow = device.Id == _mainViewModel.Default.Id || (!isCombined && device.ShouldShowWhenCollapsed());
+            if (shouldShow && !isShown)
+            {
+                device.Apps.CollectionChanged += Apps_CollectionChanged;
+                Devices.Insert(0, device);
+            }
+            else if (!shouldShow && isShown)
+            {
+                RemoveDevice(device.Id);
+            }
+        }
     }
 
     private void UpdateTextVisibility()
@@ -222,6 +262,7 @@ public class FlyoutViewModel : BindableBase, IPopupHostViewModel, IFlyoutViewMod
             }
         }
 
+        UpdateCollapsedDevices();
         UpdateTextVisibility();
         RaiseDevicesChanged();
     }
@@ -257,21 +298,13 @@ public class FlyoutViewModel : BindableBase, IPopupHostViewModel, IFlyoutViewMod
                 _mainViewModel.OnTrayFlyoutHidden();
                 Dialog.IsVisible = false;
 
-                if (LastInput == InputType.Keyboard && !IsExpandingOrCollapsing)
+                if (LastInput == InputType.Keyboard)
                 {
                     _returnFocusToTray.Invoke();
                 }
                 break;
             case FlyoutViewState.Closing_Stage2:
                 _deBounceTimer.Start();
-                break;
-            case FlyoutViewState.Hidden:
-                if (IsExpandingOrCollapsing)
-                {
-                    IsExpandingOrCollapsing = false;
-                    DoExpandCollapse();
-                    BeginOpen(LastInput);
-                }
                 break;
         }
     }
@@ -326,7 +359,8 @@ public class FlyoutViewModel : BindableBase, IPopupHostViewModel, IFlyoutViewMod
         {
             if (!_winRect.Contains(new Point(e.X, e.Y)))
             {
-                existing.IncrementVolume(Math.Sign(e.Delta) * 2);
+                existing.Volume = (float)VolumeStepper.Step(
+                    existing.Volume, Math.Sign(e.Delta), VolumeStepper.LogarithmicHotkeyStep);
                 return -1;
             }
         }
@@ -338,6 +372,9 @@ public class FlyoutViewModel : BindableBase, IPopupHostViewModel, IFlyoutViewMod
         if (State == FlyoutViewState.Hidden)
         {
             LastInput = inputType;
+            UpdateCollapsedDevices();
+            UpdateTextVisibility();
+            RaiseDevicesChanged();
             ChangeState(FlyoutViewState.Opening);
         }
 

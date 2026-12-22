@@ -11,4 +11,5 @@ public interface IAppInfo
     string PackageInstallPath { get; }
     string SmallLogoPath { get; }
     bool IsDesktopApp { get; }
+    bool IsRegisteredApp { get; }
 }

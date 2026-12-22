@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
@@ -86,6 +87,7 @@ internal class AudioDeviceSession : BindableBase, IAudioSessionEvents, IAudioDev
         public float PeakValue1 { get; private set; }
         public float PeakValue2 { get; private set; }
         public bool IsDesktopApp => _appInfo.IsDesktopApp;
+        public bool IsRegisteredApp => _appInfo.IsRegisteredApp;
         public string AppId => _appInfo.AppId;
 
     public SessionState State
@@ -232,7 +234,7 @@ internal class AudioDeviceSession : BindableBase, IAudioSessionEvents, IAudioDev
         value = value.Bound(App.Settings.LogarithmicVolumeMinDb, 0);
         // We must convert manually here because sessions use linear volume.
         _simpleVolume.SetMasterVolume(value.LogToLinear(), Guid.Empty);
-        _volume = value;
+        _volume = value.LogToLinear();
         IsMuted = value <= App.Settings.LogarithmicVolumeMinDb;
     }
 
@@ -359,6 +361,14 @@ internal class AudioDeviceSession : BindableBase, IAudioSessionEvents, IAudioDev
         {
             if (parent.Id != persistedDeviceId)
             {
+                // SetDefaultEndPoint ignores devices we do not know (disabled, unplugged, or not enumerated yet at
+                // startup). Hiding the session anyway would leave the app listed on no device at all, so stay put.
+                if (!Parent.Parent.Devices.Any(d => d.Id == persistedDeviceId))
+                {
+                    Trace.WriteLine($"FORCE-MOVE skipped, persisted device unavailable: {persistedDeviceId}");
+                    return;
+                }
+
                 Trace.WriteLine($"FORCE-MOVE: {_state} {parent.Id} -> {persistedDeviceId}");
 
                 MoveToDevice(persistedDeviceId, false);

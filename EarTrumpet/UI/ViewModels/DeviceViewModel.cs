@@ -7,6 +7,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
+using Windows.Win32.Media.Audio;
 
 namespace EarTrumpet.UI.ViewModels;
 
@@ -40,6 +41,19 @@ public class DeviceViewModel : AudioSessionViewModel, IDeviceViewModel
     public string InterfaceName => ((IAudioDeviceWindowsAudio)_device).InterfaceName;
     public ObservableCollection<IAppItemViewModel> Apps { get; }
 
+    public ObservableCollection<IAppItemViewModel> FlyoutApps
+    {
+        get => _flyoutApps;
+        set
+        {
+            if (_flyoutApps != value)
+            {
+                _flyoutApps = value;
+                RaisePropertyChanged(nameof(FlyoutApps));
+            }
+        }
+    }
+
     public bool IsDisplayNameVisible
     {
         get => _isDisplayNameVisible;
@@ -70,6 +84,7 @@ public class DeviceViewModel : AudioSessionViewModel, IDeviceViewModel
     protected readonly IAudioDeviceManager _deviceManager;
     protected readonly WeakReference<DeviceCollectionViewModel> _parent;
     private bool _isDisplayNameVisible;
+    private ObservableCollection<IAppItemViewModel> _flyoutApps;
     private DeviceIconKind _iconKind;
 
     public DeviceViewModel(DeviceCollectionViewModel parent, IAudioDeviceManager deviceManager, IAudioDevice device) : base(device)
@@ -78,6 +93,7 @@ public class DeviceViewModel : AudioSessionViewModel, IDeviceViewModel
         _device = device;
         _parent = new WeakReference<DeviceCollectionViewModel>(parent);
         Apps = [];
+        FlyoutApps = Apps;
 
         _device.PropertyChanged += OnPropertyChanged;
         _device.Groups.CollectionChanged += OnCollectionChanged;
@@ -266,6 +282,25 @@ public class DeviceViewModel : AudioSessionViewModel, IDeviceViewModel
         if (app is TemporaryAppItemViewModel)
         {
             Apps.Remove(app);
+        }
+    }
+
+    internal bool ShouldShowWhenCollapsed()
+    {
+        if (_deviceManager is not IAudioDeviceManagerWindowsAudio manager)
+        {
+            return false;
+        }
+
+        try
+        {
+            var isCommunicationsDefault = manager.GetDefaultDevice(ERole.eCommunications)?.Id == Id;
+            return Apps.Any(app => app.IsMovable && (isCommunicationsDefault || app.PersistedOutputDevice == Id));
+        }
+        catch (Exception ex)
+        {
+            Trace.WriteLine($"DeviceViewModel ShouldShowWhenCollapsed Failed: {ex}");
+            return false;
         }
     }
 

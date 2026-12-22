@@ -87,7 +87,7 @@
             <Setter Property="Margin" Value="0" />
         </Style>
         <DataTemplate DataType="{x:Type vm:DeviceViewModel}">
-            <views:DeviceView Width="{StaticResource WindowAndItemSize}"
+            <views:DeviceView Apps="{Binding FlyoutApps}"
                               Device="{Binding}"
                               IsDisplayNameVisible="{Binding IsDisplayNameVisible}" />
         </DataTemplate>

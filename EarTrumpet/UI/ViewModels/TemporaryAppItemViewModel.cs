@@ -59,6 +59,7 @@ public class TemporaryAppItemViewModel : BindableBase, IAppItemViewModel
     public string IconPath { get; }
     public bool IsExpanded { get; }
     public bool IsDesktopApp { get; }
+    public bool IsRegisteredApp { get; }
     public bool IsMovable { get; }
     public float PeakValue1 { get; }
     public float PeakValue2 { get; }
@@ -99,6 +100,7 @@ public class TemporaryAppItemViewModel : BindableBase, IAppItemViewModel
         IconText = app.IconText;
         IconPath = app.IconPath;
         IsDesktopApp = app.IsDesktopApp;
+        IsRegisteredApp = app.IsRegisteredApp;
         IsMovable = app.IsMovable;
         IsExpanded = isChild;
         PeakValue1 = 0;

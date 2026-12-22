@@ -78,18 +78,40 @@ public class AudioDevice : BindableBase, IAudioEndpointVolumeCallback, IAudioDev
 
         ReadProperties();
 
-        App.Settings.UseLogarithmicVolumeChanged += (sender, args) =>
+        App.Settings.UseLogarithmicVolumeChanged += OnUseLogarithmicVolumeChanged;
+    }
+
+    private void OnUseLogarithmicVolumeChanged(object sender, EventArgs e)
+    {
+        if (App.Settings.UseLogarithmicVolume)
         {
-            if (App.Settings.UseLogarithmicVolume)
+            _deviceVolume.GetMasterVolumeLevel(out _volume);
+        }
+        else
+        {
+            _deviceVolume.GetMasterVolumeLevelScalar(out _volume);
+        }
+        RaisePropertyChanged(nameof(Volume));
+    }
+
+    public void Close()
+    {
+        App.Settings.UseLogarithmicVolumeChanged -= OnUseLogarithmicVolumeChanged;
+
+        if (_isRegistered)
+        {
+            _isRegistered = false;
+            try
             {
-                _deviceVolume.GetMasterVolumeLevel(out _volume);
+                _deviceVolume.UnregisterControlChangeNotify(this);
             }
-            else
+            catch (Exception ex)
             {
-                _deviceVolume.GetMasterVolumeLevelScalar(out _volume);
+                Trace.WriteLine($"AudioDevice Close Failed {ex}");
             }
-            RaisePropertyChanged(nameof(Volume));
-        };
+        }
+
+        _sessions?.Close();
     }
 
     ~AudioDevice()

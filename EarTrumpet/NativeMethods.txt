@@ -22,6 +22,7 @@ DwmSetWindowAttribute
 DWMWINDOWATTRIBUTE
 EDataFlow
 ERole
+EnumWindows
 FindPackagesByPackageFamily
 FindWindow
 FindWindowEx
@@ -35,6 +36,8 @@ GetDpiForShellUIComponent
 GetDpiForSystem
 GetDpiForWindow
 GetForegroundWindow
+IsWindow
+IsWindowVisible
 GetGuiResources
 GetPackageApplicationIds
 GetPackageId
@@ -45,6 +48,7 @@ GetSystemMetricsForDpi
 GetWindowLong
 GetWindowLongPtr
 GetWindowRect
+GetWindowTextLength
 GetWindowThreadProcessId
 HICON
 HID_USAGE_GENERIC_MOUSE

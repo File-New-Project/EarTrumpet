@@ -12,6 +12,7 @@ public class SettingsAppItemViewModel : BindableBase, IAppItemViewModel
 {
     public string Id { get; set; }
     public bool IsDesktopApp { get; set; }
+    public bool IsRegisteredApp => true;
 
     private bool _isMuted;
     public bool IsMuted

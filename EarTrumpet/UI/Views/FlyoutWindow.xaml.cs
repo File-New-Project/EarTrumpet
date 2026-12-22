@@ -71,31 +71,16 @@ public partial class FlyoutWindow
             case FlyoutViewState.Closing_Stage1:
                 DevicesList.FindVisualChild<DeviceView>()?.FocusAndRemoveFocusVisual();
             
-                if (_viewModel.IsExpandingOrCollapsing)
+                // No animation for normal exit.
+                this.Cloak();
+                AccentPolicyLibrary.DisableAcrylic(this);
+
+                // Prevent de-queueing partially on show and showing stale adnorners.
+                this.WaitForKeyboardVisuals(() =>
                 {
-                    WindowAnimationLibrary.BeginFlyoutExitanimation(this, () =>
-                    {
-                        this.Cloak();
-                        AccentPolicyLibrary.DisableAcrylic(this);
-            
-                        // Go directly to ViewState.Hidden to avoid the stage 2 hide delay (debounce for tray clicks),
-                        // we want to show again immediately.
-                        _viewModel.ChangeState(FlyoutViewState.Hidden);
-                    });
-                }
-                else
-                {
-                    // No animation for normal exit.
-                    this.Cloak();
-                    AccentPolicyLibrary.DisableAcrylic(this);
-            
-                    // Prevent de-queueing partially on show and showing stale adnorners.
-                    this.WaitForKeyboardVisuals(() =>
-                    {
-                        Hide();
-                        _viewModel.ChangeState(FlyoutViewState.Closing_Stage2);
-                    });
-                }
+                    Hide();
+                    _viewModel.ChangeState(FlyoutViewState.Closing_Stage2);
+                });
                 break;
         }
     }
@@ -122,7 +107,7 @@ public partial class FlyoutWindow
 
         // Force layout so we can be sure lists have created/removed containers.
         UpdateLayout();
-        LayoutRoot.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        LayoutRoot.Measure(new Size(Width, double.PositiveInfinity));
 
         // Working area accounts for normal taskbar and docked windows.
         var adjustedWorkingAreaRight = taskbar.ContainingScreen.WorkingArea.Right;
