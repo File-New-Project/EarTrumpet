@@ -80,5 +80,9 @@ internal class AudioDevice : BindableBase, IAudioDevice, IAudioDeviceInternal, I
     public void UnhideSessionsForProcessId(uint processId)
     {
     }
+
+    public void Close()
+    {
+    }
 }
 #endif

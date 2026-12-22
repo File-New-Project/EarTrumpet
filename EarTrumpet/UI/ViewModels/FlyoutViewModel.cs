@@ -174,13 +174,40 @@ public class FlyoutViewModel : BindableBase, IPopupHostViewModel, IFlyoutViewMod
             {
                 // We found the device in AllDevices which was not in Devices.
                 // Thus: We are collapsed and can dump the single device in Devices:
-                Devices.Clear();
+                for (var i = Devices.Count - 1; i >= 0; i--)
+                {
+                    RemoveDevice(Devices[i].Id);
+                }
                 foundAllDevice.Apps.CollectionChanged += Apps_CollectionChanged;
                 Devices.Add(foundAllDevice);
             }
         }
+        UpdateCollapsedDevices();
         UpdateTextVisibility();
         RaiseDevicesChanged();
+    }
+
+    private void UpdateCollapsedDevices()
+    {
+        if (IsExpanded || _mainViewModel.Default == null)
+        {
+            return;
+        }
+
+        foreach (var device in _mainViewModel.AllDevices.ToArray())
+        {
+            var isShown = Devices.Contains(device);
+            var shouldShow = device.Id == _mainViewModel.Default.Id || device.ShouldShowWhenCollapsed();
+            if (shouldShow && !isShown)
+            {
+                device.Apps.CollectionChanged += Apps_CollectionChanged;
+                Devices.Insert(0, device);
+            }
+            else if (!shouldShow && isShown)
+            {
+                RemoveDevice(device.Id);
+            }
+        }
     }
 
     private void UpdateTextVisibility()
@@ -339,6 +366,9 @@ public class FlyoutViewModel : BindableBase, IPopupHostViewModel, IFlyoutViewMod
         if (State == FlyoutViewState.Hidden)
         {
             LastInput = inputType;
+            UpdateCollapsedDevices();
+            UpdateTextVisibility();
+            RaiseDevicesChanged();
             ChangeState(FlyoutViewState.Opening);
         }
 

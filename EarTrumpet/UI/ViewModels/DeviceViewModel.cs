@@ -7,6 +7,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
+using Windows.Win32.Media.Audio;
 
 namespace EarTrumpet.UI.ViewModels;
 
@@ -266,6 +267,25 @@ public class DeviceViewModel : AudioSessionViewModel, IDeviceViewModel
         if (app is TemporaryAppItemViewModel)
         {
             Apps.Remove(app);
+        }
+    }
+
+    internal bool ShouldShowWhenCollapsed()
+    {
+        if (_deviceManager is not IAudioDeviceManagerWindowsAudio manager)
+        {
+            return false;
+        }
+
+        try
+        {
+            var isCommunicationsDefault = manager.GetDefaultDevice(ERole.eCommunications)?.Id == Id;
+            return Apps.Any(app => app.IsMovable && (isCommunicationsDefault || app.PersistedOutputDevice == Id));
+        }
+        catch (Exception ex)
+        {
+            Trace.WriteLine($"DeviceViewModel ShouldShowWhenCollapsed Failed: {ex}");
+            return false;
         }
     }
 

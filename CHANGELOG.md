@@ -18,6 +18,10 @@
 - Added new and improved logarithmic volume implementation (thanks @Dwscdv3!)
 - Added logarithmic peak metering (thanks @Dwscdv3!)
 - Added adjustable logarithmic slider range (thanks @Dwscdv3!)
+- The collapsed flyout now also shows the default communications device and devices that have apps assigned to them
+- Fixed removed audio devices and expired sessions being kept in memory
+- Fixed app volumes reading back incorrectly after being set on the logarithmic scale
+- Fixed duplicate device notifications after a user session switch
 
 ## 2.3.0.0
 - Added setting to turn on/off ability to change volume with the scroll wheel anywhere (thanks @Tester798!)

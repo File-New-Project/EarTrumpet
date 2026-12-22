@@ -103,6 +103,18 @@ internal class AudioDeviceSessionCollection : IAudioSessionNotification
         }
     }
 
+    public void Close()
+    {
+        try
+        {
+            _sessionManager?.UnregisterSessionNotification(this);
+        }
+        catch (Exception ex)
+        {
+            Trace.WriteLine($"AudioDeviceSessionCollection Close Failed: {ex}");
+        }
+    }
+
     private void CreateAndAddSession(IAudioSessionControl session)
     {
         try
@@ -260,6 +272,11 @@ internal class AudioDeviceSessionCollection : IAudioSessionNotification
             session.PropertyChanged -= MovedSession_PropertyChanged;
 
             AddSession(session);
+        }
+        else if (e.PropertyName == nameof(session.State) && session.State == SessionState.Expired)
+        {
+            _movedSessions.Remove(session);
+            session.PropertyChanged -= MovedSession_PropertyChanged;
         }
     }
 }
